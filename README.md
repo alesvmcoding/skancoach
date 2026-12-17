@@ -1,5 +1,13 @@
 # Skan Coach — AI Hunt Planner
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2F%20Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![YouTube API](https://img.shields.io/badge/YouTube%20Data%20API-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
+![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white)
+
 O **Skan Coach** é um catálogo comunitário de hunts de Tibia. Ele reúne vídeos de diferentes criadores em um formato comum para ajudar jogadores a encontrar respawns, comparar XP e profit e escolher hunts adequadas à sua vocação e level.
 
 ## O que a aplicação faz
@@ -16,27 +24,61 @@ O objetivo é transformar títulos e descrições publicados por criadores difer
 
 ## Organização dos arquivos
 
-- `backend/`: servidor web, importador do YouTube, integração com SQLite/Neon e regras de XP, profit e modalidade.
-- `frontend/`: site, portal administrativo, formulário de divulgação, estilos e configuração da API.
-- `data/`: manifesto das playlists, exportação CSV e banco SQLite usado localmente e como carga inicial do Neon.
-- `tests/`: testes automatizados das regras de classificação e XP.
-- `render.yaml`, `Procfile` e `requirements.txt`: configuração de execução e hospedagem.
-- `setup_neon.ps1`: utilitário opcional para preparar a conexão local com o Neon. O arquivo `.env.local` criado por ele contém segredos e não deve ser enviado ao GitHub.
+```text
+skancoach/
+├── .github/workflows/pages.yml       # Publicação do frontend no GitHub Pages
+├── backend/                          # Servidor web, importador YouTube e regras de XP/profit
+│   ├── app.py
+│   ├── database.py
+│   ├── import_youtube_playlist.py
+│   ├── persist_classification.py
+│   ├── profit_calculator.py
+│   ├── title_classifier.py
+│   └── xp_calculator.py
+├── frontend/                         # Interface pública, portal admin e divulgação
+│   ├── README.md
+│   ├── api-config.js
+│   ├── app.js
+│   ├── catalog-data.js
+│   ├── divulgar.html / divulgar.js
+│   ├── index.html
+│   ├── portal.html / portal.js
+│   └── styles.css
+├── data/                             # Manifesto das playlists, exportação CSV e SQLite
+│   ├── playlist_manifest.json
+│   ├── playlist_videos.csv
+│   └── skan_coach.db
+├── tests/                            # Testes automatizados (classificação, XP e segurança)
+├── NEON_SETUP.md                     # Guia de configuração com Neon PostgreSQL
+├── Procfile / render.yaml            # Configuração de execução e hospedagem no Render
+├── requirements.txt
+└── setup_neon.ps1                    # Utilitário local para Neon (.env.local não versionado)
+```
 
 ## Rodar localmente
 
-Use Python instalado e, na pasta raiz do projeto, instale as dependências:
+Com Python instalado, na pasta raiz do projeto, instale as dependências:
 
-```powershell
+```bash
 python -m pip install -r requirements.txt
 ```
 
-Defina as chaves necessárias na janela do PowerShell. `YOUTUBE_API_KEY` é necessária para importar do YouTube; o site pode abrir sem ela. `DATABASE_URL` só é necessária quando você quer usar Neon em vez do banco SQLite local.
+Defina as chaves necessárias no terminal. `YOUTUBE_API_KEY` é necessária para importar do YouTube; o site pode abrir sem ela. `DATABASE_URL` só é necessária quando você quer usar Neon em vez do banco SQLite local.
+
+**Windows (PowerShell):**
 
 ```powershell
 $env:YOUTUBE_API_KEY = "SUA_CHAVE_DO_YOUTUBE"
 $env:SKAN_ADMIN_KEY = "UMA_CHAVE_ADMINISTRATIVA_FORTE"
 python -m backend.app
+```
+
+**Linux / macOS (Bash):**
+
+```bash
+export YOUTUBE_API_KEY="SUA_CHAVE_DO_YOUTUBE"
+export SKAN_ADMIN_KEY="UMA_CHAVE_ADMINISTRATIVA_FORTE"
+python3 -m backend.app
 ```
 
 Abra `http://127.0.0.1:8000`. Para desligar, volte ao terminal e pressione `Ctrl+C`.
@@ -45,13 +87,13 @@ Abra `http://127.0.0.1:8000`. Para desligar, volte ao terminal e pressione `Ctrl
 
 O manifesto `data/playlist_manifest.json` contém as playlists cadastradas. Para importar ou sincronizar todas:
 
-```powershell
+```bash
 python -m backend.import_youtube_playlist --sync-config
 ```
 
 Também é possível importar um canal ou vídeo individual:
 
-```powershell
+```bash
 python -m backend.import_youtube_playlist --channel "https://www.youtube.com/@nome-do-canal"
 python -m backend.import_youtube_playlist --video "https://www.youtube.com/watch?v=VIDEO_ID" --vocation EK
 ```
@@ -80,6 +122,6 @@ Mais detalhes de configuração estão em [`NEON_SETUP.md`](NEON_SETUP.md) e [`f
 
 Na pasta raiz do projeto:
 
-```powershell
+```bash
 python -m unittest discover -s tests -v
 ```
